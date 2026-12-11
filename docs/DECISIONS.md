@@ -6,7 +6,7 @@ These choices were made while building the MVP without asking. Each one says wha
 
 1. **Electron + React + TypeScript.** The built-in Chromium player handles H.264 (and HEVC on Windows, when the GPU supports it) with no extra work, and the UI is quick to iterate on. *Alternative:* Tauri (smaller install, but the system WebView's codec support varies) or a native toolkit (more work for video playback).
 2. **Windows first.** You're on Windows, so CI builds a Windows installer and a portable exe. The code itself is cross-platform; macOS/Linux builds would only need a workflow job.
-3. **ffmpeg is bundled.** CI downloads the gyan.dev "release essentials" build into the installer. It includes x264, x265, NVENC, Quick Sync and AMF. The lookup order is: the folder set in Settings, then the bundled copy, then PATH.
+3. **ffmpeg is bundled.** CI downloads a full GPL Windows build (BtbN, falling back to gyan.dev) into the installer. It includes x264, x265, NVENC, Quick Sync and AMF. The lookup order is: the folder set in Settings, then the bundled copy, then PATH.
 
 ## Where things are stored
 
