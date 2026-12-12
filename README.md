@@ -4,7 +4,7 @@ A desktop app for sifting through a personal video archive and making it smaller
 
 1. **Review.** Pick a folder. The app finds every video in it (subfolders included) and shows them one by one. For each one you decide: **keep**, **delete**, **trim** (keep only a part), and/or **shrink** (lower resolution, frame rate or bitrate). Nothing is changed yet; the app only remembers your decisions.
 2. **Run.** The app applies the decisions with ffmpeg, one video at a time. Originals are left untouched.
-3. **Compare.** Watch the original and the new version side by side (or flip between them in place, with zoom). **Keep new, remove original** puts the new file in place of the original with the same name and dates. **Discard new, decide again** throws the new file away and sends the video back to Review.
+3. **Compare** (only for re-encoded videos; trim-only results are lossless and replace the original directly). Watch the original and the new version side by side (or flip between them in place, with zoom). **Keep new, remove original** puts the new file in place of the original with the same name and dates. **Discard new, decide again** throws the new file away and sends the video back to Review.
 
 Deleted videos and replaced originals are moved to a trash folder inside your library (`<library>/.video-reviewer/trash`), not deleted. Space is only freed when you press **Empty trash** on the Run tab.
 

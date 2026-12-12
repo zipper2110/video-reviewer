@@ -5,6 +5,7 @@ import path from 'node:path'
 import type {
   EncoderId,
   ExecState,
+  Job,
   Plan,
   Project,
   ScanProgress,
@@ -344,7 +345,15 @@ export class Library extends EventEmitter<LibraryEvents> {
         this.exec.speed = null
         this.emitExec()
         if (e.verdict === 'delete') await this.doDelete(e)
-        else await this.doProcess(e, tools)
+        else {
+          await this.doProcess(e, tools)
+          const job = e.job as Job | undefined // set by doProcess
+          // Trim-only results are a lossless stream copy, so there's nothing to compare:
+          // swap them in right away. If that fails, the result stays on the Compare tab.
+          if (job?.status === 'ready' && !job.plan?.reencode) {
+            await this.accept(e.relPath).catch(() => {})
+          }
+        }
         this.exec.done++
         this.emitExec()
         await this.flush()

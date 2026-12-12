@@ -79,11 +79,15 @@ d('Library end to end', () => {
     await expect(fs.access(path.join(root, 'a-delete.mp4'))).rejects.toThrow()
     await fs.access(path.join(root, '.video-reviewer', 'trash', 'a-delete.mp4'))
 
+    // trim-only: lossless, so it replaces the original without a compare step
     const b = lib.project.entries['sub/b-trim.mp4']
-    expect(b.job?.status, b.job?.error).toBe('ready')
+    expect(b.job?.status, b.job?.error).toBe('done')
+    expect(b.job?.outcome).toBe('replaced')
     expect(b.job?.encoder).toBe('copy')
-    expect(b.job?.outputProbe?.durationSec).toBeGreaterThan(2.5)
-    expect(b.job?.outputProbe?.durationSec).toBeLessThan(4.5)
+    const bp = await probeFile(t.ffprobe, path.join(root, 'sub', 'b-trim.mp4'))
+    expect(bp.durationSec).toBeGreaterThan(2.5)
+    expect(bp.durationSec).toBeLessThan(4.5)
+    await fs.access(path.join(root, '.video-reviewer', 'trash', 'sub', 'b-trim.mp4'))
 
     const c = lib.project.entries['sub/c-shrink.mov']
     expect(c.job?.status, c.job?.error).toBe('ready')
@@ -121,14 +125,14 @@ d('Library end to end', () => {
   })
 
   it('reject removes the output and sends the video back to review', async () => {
-    const out = path.join(root, lib.project.entries['sub/b-trim.mp4'].job!.outputRelPath!)
-    await lib.reject('sub/b-trim.mp4')
-    const b = lib.project.entries['sub/b-trim.mp4']
-    expect(b.job).toBeUndefined()
-    expect(b.verdict).toBe('none')
-    expect(b.plan.trim).toEqual({ startSec: 2, endSec: 5 })
+    const out = path.join(root, lib.project.entries['e-portrait.mp4'].job!.outputRelPath!)
+    await lib.reject('e-portrait.mp4')
+    const e = lib.project.entries['e-portrait.mp4']
+    expect(e.job).toBeUndefined()
+    expect(e.verdict).toBe('none')
+    expect(e.plan.reencode?.shortSide).toBe(480)
     await expect(fs.access(out)).rejects.toThrow()
-    await fs.access(path.join(root, 'sub', 'b-trim.mp4'))
+    await fs.access(path.join(root, 'e-portrait.mp4'))
   })
 
   it('persists the project and survives a rescan', async () => {
@@ -142,7 +146,7 @@ d('Library end to end', () => {
   })
 
   it('empties the trash', async () => {
-    expect((await lib.trashInfo()).files).toBe(2)
+    expect((await lib.trashInfo()).files).toBe(3)
     expect((await lib.emptyTrash()).files).toBe(0)
   })
 
@@ -206,7 +210,7 @@ d('Library safety', () => {
     await makeVideo(t, path.join(dir, 'y.mp4'), { w: 320, h: 240, fps: 30, dur: 2 })
     const lib = await Library.open(dir, () => t, () => 'libx264')
     await lib.scan()
-    lib.updateEntry('y.mp4', { verdict: 'process', plan: { trim: { startSec: 0.5, endSec: 1.5 }, reencode: null } })
+    lib.updateEntry('y.mp4', { verdict: 'process', plan: { trim: null, reencode: { shortSide: null, fps: null, quality: { mode: 'preset', preset: 'small' } } } })
     await lib.execute()
     const job = lib.project.entries['y.mp4'].job!
     // simulate a crash right after the original went to the trash

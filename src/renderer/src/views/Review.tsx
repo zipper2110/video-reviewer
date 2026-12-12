@@ -524,7 +524,7 @@ function Estimate({ e, plan }: { e: VideoEntry; plan: Plan }) {
         <span className="muted">The new size will be known after running. Quality presets adapt to the content.</span>
       )}
       {plan.trim && !plan.reencode && (
-        <div className="muted small">Trim only: no re-encoding, so it's fast and lossless. The start snaps to the nearest keyframe before it (usually under a second).</div>
+        <div className="muted small">Trim only: no re-encoding, so it's fast and lossless, and the trimmed file replaces the original without a compare step. The start snaps to the nearest keyframe before it (usually under a second).</div>
       )}
     </div>
   )

@@ -101,7 +101,7 @@ export function Run(props: {
         )}
         <p className="muted small">
           Deleted videos and replaced originals go to the app's trash folder (<code>.video-reviewer/trash</code>), not straight to oblivion.
-          New versions wait for you on the Compare tab. Encoder: <b>{props.tools?.chosenEncoder ?? 'none'}</b>.
+          Re-encoded videos wait for you on the Compare tab; trim-only ones are lossless and replace the original right away. Encoder: <b>{props.tools?.chosenEncoder ?? 'none'}</b>.
         </p>
         <div className="row-buttons">
           {running ? (
