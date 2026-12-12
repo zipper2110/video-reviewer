@@ -128,7 +128,7 @@ export function App() {
         ) : tab === 'run' ? (
           <Run project={project} exec={exec} tools={tools} onError={setError} onGoCompare={() => setTab('compare')} />
         ) : (
-          <Compare project={project} onError={setError} />
+          <Compare project={project} settings={settings} onError={setError} />
         )}
       </main>
     </div>

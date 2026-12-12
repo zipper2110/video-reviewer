@@ -47,7 +47,7 @@ These choices were made while building the MVP without asking. Each one says wha
 21. **Videos that can't be played directly get an automatic preview copy.** This covers AVI/WMV, and HEVC on machines without hardware HEVC decoding. In Review the copy is 540p. In Compare it's full resolution at near-lossless quality, so the comparison is still fair. These copies are kept in `previews/` and removed when you accept or reject the video, or empty the trash.
 22. **Plans save automatically.** Setting a trim or turning on Shrink marks the video "Optimize" right away. Keep and Delete jump to the next undecided video; you can turn that off in Settings.
 23. **The info panel shows "bits per pixel".** Values above about 0.15 are highlighted, which flags the "bad quality but huge bitrate" videos you mentioned.
-24. **Compare starts playback with the original muted and kept in sync with the new one.** Zoom (1×/2×/4×) follows the mouse, and Flip (`T`) swaps the two in the same place, which shows compression artifacts better than side by side.
+24. **Compare starts playback with the original muted and kept in sync with the new one.** Zoom (1×/2×/4×) follows the mouse, and Flip (`T`) swaps the two in the same place, which shows compression artifacts better than side by side. A magnifier (`M`, on by default; 4×, 70 px radius, both adjustable in Settings) follows the mouse and shows the same spot of both videos, without smoothing, so individual pixels and compression blocks are visible. It also works during playback.
 
 ## Not in the MVP
 

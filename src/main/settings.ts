@@ -8,7 +8,9 @@ export const DEFAULT_SETTINGS: Settings = {
   encoder: 'auto',
   defaultReencode: { shortSide: 1080, fps: null, quality: { mode: 'preset', preset: 'balanced' } },
   recentFolders: [],
-  autoAdvance: true
+  autoAdvance: true,
+  magnifierZoom: 4,
+  magnifierRadius: 70
 }
 
 const file = () => path.join(app.getPath('userData'), 'settings.json')

@@ -116,6 +116,31 @@ export function SettingsView(props: { settings: Settings; tools: ToolsInfo | nul
         <input type="checkbox" checked={s.autoAdvance} onChange={(e) => setS({ ...s, autoAdvance: e.target.checked })} /> Jump to the next video after Keep or Delete
       </label>
 
+      <h3>Compare magnifier</h3>
+      <div className="reencode inline">
+        <label>
+          Magnification
+          <select value={s.magnifierZoom} onChange={(e) => setS({ ...s, magnifierZoom: Number(e.target.value) })}>
+            {[2, 3, 4, 6, 8, 12, 16].map((v) => (
+              <option key={v} value={v}>
+                {v}×
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Radius (px)
+          <input
+            type="number"
+            min={30}
+            max={300}
+            step={10}
+            value={s.magnifierRadius}
+            onChange={(e) => setS({ ...s, magnifierRadius: Math.min(300, Math.max(30, Number(e.target.value) || 70)) })}
+          />
+        </label>
+      </div>
+
       <div className="row-buttons" style={{ marginTop: 24 }}>
         <button className="primary" disabled={!dirty || saving} onClick={save}>
           {saving ? 'Saving… (testing encoders)' : 'Save'}

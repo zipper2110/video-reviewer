@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { ProbeInfo, Project, VideoEntry } from '@shared/types'
+import type { ProbeInfo, Project, Settings, VideoEntry } from '@shared/types'
 import { api, fileName, fmtBitrate, fmtBytes, fmtDur, folderName, statusOf } from '../api'
 import { Player } from '../components/Player'
+import { Loupe, toNorm, type NormPoint } from '../components/Loupe'
 
 type Mode = 'side' | 'flip'
 
-export function Compare(props: { project: Project; onError: (m: string) => void }) {
+export function Compare(props: { project: Project; settings: Settings; onError: (m: string) => void }) {
   const ready = useMemo(
     () =>
       Object.values(props.project.entries)
@@ -75,7 +76,7 @@ export function Compare(props: { project: Project; onError: (m: string) => void 
           ))}
         </div>
       </aside>
-      {entry && <CompareStage key={entry.relPath} e={entry} busy={busy} onAct={act} />}
+      {entry && <CompareStage key={entry.relPath} e={entry} busy={busy} onAct={act} settings={props.settings} />}
     </div>
   )
 }
@@ -86,7 +87,17 @@ function Savings({ before, after }: { before: number; after: number }) {
   return <span className={pct > 0 ? 'good' : 'hot'}>{pct > 0 ? `−${pct}%` : `+${-pct}%`}</span>
 }
 
-function CompareStage({ e, busy, onAct }: { e: VideoEntry; busy: boolean; onAct: (k: 'accept' | 'reject') => void }) {
+function CompareStage({
+  e,
+  busy,
+  onAct,
+  settings
+}: {
+  e: VideoEntry
+  busy: boolean
+  onAct: (k: 'accept' | 'reject') => void
+  settings: Settings
+}) {
   const job = e.job!
   const offset = job.plan?.trim?.startSec ?? 0
   const orig = useRef<HTMLVideoElement | null>(null)
@@ -98,6 +109,8 @@ function CompareStage({ e, busy, onAct }: { e: VideoEntry; busy: boolean; onAct:
   const [playing, setPlaying] = useState(false)
   const [time, setTime] = useState(0)
   const [dur, setDur] = useState(job.outputProbe?.durationSec ?? 0)
+  const [magnifier, setMagnifier] = useState(true)
+  const [point, setPoint] = useState<NormPoint | null>(null)
 
   const sync = useCallback(
     (force = false) => {
@@ -171,6 +184,9 @@ function CompareStage({ e, busy, onAct }: { e: VideoEntry; busy: boolean; onAct:
         case 'z':
           setZoom((z) => (z >= 4 ? 1 : z * 2))
           break
+        case 'm':
+          setMagnifier((m) => !m)
+          break
         case 'a':
           onAct('accept')
           break
@@ -186,6 +202,14 @@ function CompareStage({ e, busy, onAct }: { e: VideoEntry; busy: boolean; onAct:
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  // The magnifier shows the same spot of the picture on both sides, whichever one the mouse is over.
+  const trackPoint = (which: 'orig' | 'next') => (ev: React.MouseEvent<HTMLDivElement>) => {
+    setPoint(toNorm((which === 'orig' ? orig : next).current, ev.clientX, ev.clientY))
+    onMouseMove(ev)
+  }
+  const loupe = (video: React.RefObject<HTMLVideoElement | null>) =>
+    magnifier && <Loupe video={video} point={point} zoom={settings.magnifierZoom} radius={settings.magnifierRadius} />
+
   const onMouseMove = (ev: React.MouseEvent<HTMLDivElement>) => {
     if (zoom === 1) return
     const r = ev.currentTarget.getBoundingClientRect()
@@ -200,7 +224,11 @@ function CompareStage({ e, busy, onAct }: { e: VideoEntry; busy: boolean; onAct:
         <span className="muted small">{folderName(e.relPath)}</span>
       </div>
       <div className={`cmp-videos ${mode}`}>
-        <div className={`cmp-pane ${mode === 'flip' && !showOrig ? 'hidden' : ''}`} onMouseMove={onMouseMove}>
+        <div
+          className={`cmp-pane ${mode === 'flip' && !showOrig ? 'hidden' : ''} ${magnifier ? 'magnifying' : ''}`}
+          onMouseMove={trackPoint('orig')}
+          onMouseLeave={() => setPoint(null)}
+        >
           <div className="cmp-label">Original</div>
           <div className="zoombox">
             <Player
@@ -212,8 +240,13 @@ function CompareStage({ e, busy, onAct }: { e: VideoEntry; busy: boolean; onAct:
               onLoaded={() => sync(true)}
             />
           </div>
+          {loupe(orig)}
         </div>
-        <div className={`cmp-pane ${mode === 'flip' && showOrig ? 'hidden' : ''}`} onMouseMove={onMouseMove}>
+        <div
+          className={`cmp-pane ${mode === 'flip' && showOrig ? 'hidden' : ''} ${magnifier ? 'magnifying' : ''}`}
+          onMouseMove={trackPoint('next')}
+          onMouseLeave={() => setPoint(null)}
+        >
           <div className="cmp-label new">New</div>
           <div className="zoombox">
             <Player
@@ -227,6 +260,7 @@ function CompareStage({ e, busy, onAct }: { e: VideoEntry; busy: boolean; onAct:
               }}
             />
           </div>
+          {loupe(next)}
         </div>
       </div>
       <div className="cmp-controls">
@@ -251,6 +285,13 @@ function CompareStage({ e, busy, onAct }: { e: VideoEntry; busy: boolean; onAct:
             Flip <kbd>T</kbd>
           </button>
         </div>
+        <button
+          className={magnifier ? 'on' : ''}
+          onClick={() => setMagnifier((m) => !m)}
+          title={`Magnifier under the mouse, ${settings.magnifierZoom}× (size and strength in Settings)`}
+        >
+          Magnifier <kbd>M</kbd>
+        </button>
         <div className="seg">
           {[1, 2, 4].map((z) => (
             <button key={z} className={zoom === z ? 'on' : ''} onClick={() => setZoom(z)}>
@@ -280,7 +321,7 @@ function CompareStage({ e, busy, onAct }: { e: VideoEntry; busy: boolean; onAct:
             Discard new, decide again <kbd>D</kbd>
           </button>
           <div className="muted small">
-            <kbd>Space</kbd> play · <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> step · <kbd>Z</kbd> zoom · move the mouse over a video to pan when zoomed. The removed original goes to the app trash.
+            <kbd>Space</kbd> play · <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> step · <kbd>Z</kbd> zoom · <kbd>M</kbd> magnifier · move the mouse over a video to pan when zoomed. The removed original goes to the app trash.
           </div>
         </div>
       </div>

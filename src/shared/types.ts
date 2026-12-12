@@ -132,6 +132,9 @@ export interface Settings {
   recentFolders: string[]
   /** Jump to the next unreviewed video after Keep/Delete. */
   autoAdvance: boolean
+  /** Compare tab magnifier: how much it enlarges, and its radius in screen pixels. */
+  magnifierZoom: number
+  magnifierRadius: number
 }
 
 export interface ToolsInfo {
