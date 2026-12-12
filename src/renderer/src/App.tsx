@@ -126,7 +126,17 @@ export function App() {
         ) : tab === 'review' ? (
           <Review project={project} settings={settings} tools={tools} onError={setError} />
         ) : tab === 'run' ? (
-          <Run project={project} exec={exec} tools={tools} onError={setError} onGoCompare={() => setTab('compare')} />
+          <Run
+            project={project}
+            exec={exec}
+            tools={tools}
+            onError={setError}
+            onGoCompare={() => setTab('compare')}
+            onClosed={() => {
+              setProject(null)
+              setScan(null)
+            }}
+          />
         ) : (
           <Compare project={project} settings={settings} onError={setError} />
         )}

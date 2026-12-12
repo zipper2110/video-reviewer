@@ -155,6 +155,16 @@ d('Library end to end', () => {
     const p = await probeFile(t.ffprobe, f)
     expect(p.videoCodec).toBe('h264')
   })
+
+  it('finish and clean up leaves nothing of the app behind', async () => {
+    await lib.thumbnail('d-keep.mp4')
+    const before = await lib.workspaceInfo()
+    expect(before.files).toBeGreaterThan(0)
+    await lib.finishAndCleanUp()
+    await expect(fs.access(path.join(root, '.video-reviewer'))).rejects.toThrow()
+    await fs.access(path.join(root, 'd-keep.mp4')) // videos untouched
+    await fs.access(path.join(root, 'sub', 'c-shrink.mov'))
+  })
 })
 
 d('Library safety', () => {

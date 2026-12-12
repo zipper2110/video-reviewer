@@ -194,6 +194,10 @@ export interface Api {
   getTrashInfo(): Promise<TrashInfo>
   emptyTrash(): Promise<TrashInfo>
   revealInExplorer(relPath: string): Promise<void>
+  /** Size of the app's working folder, and how many results are still waiting in Compare. */
+  getWorkspaceInfo(): Promise<{ files: number; bytes: number; pendingResults: number; trash: TrashInfo }>
+  /** Deletes the whole .video-reviewer folder (trash included) and closes the folder. */
+  finishAndCleanUp(): Promise<void>
   onProjectChanged(cb: (p: Project) => void): () => void
   onScanProgress(cb: (p: ScanProgress) => void): () => void
   onExecState(cb: (s: ExecState) => void): () => void

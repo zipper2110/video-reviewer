@@ -110,6 +110,12 @@ function registerIpc(): void {
   h('retryFailed', (rel: string) => requireLib().retry(rel))
   h('getTrashInfo', () => requireLib().trashInfo())
   h('emptyTrash', () => requireLib().emptyTrash())
+  h('getWorkspaceInfo', () => requireLib().workspaceInfo())
+  h('finishAndCleanUp', async () => {
+    const l = requireLib()
+    await l.finishAndCleanUp()
+    lib = null
+  })
   h('revealInExplorer', (rel: string) => shell.showItemInFolder(toAbs(requireLib().root, rel)))
 }
 

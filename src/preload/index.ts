@@ -38,6 +38,8 @@ const api = {
   getTrashInfo: invoke('getTrashInfo'),
   emptyTrash: invoke('emptyTrash'),
   revealInExplorer: invoke('revealInExplorer'),
+  getWorkspaceInfo: invoke('getWorkspaceInfo'),
+  finishAndCleanUp: invoke('finishAndCleanUp'),
   onProjectChanged: listen('project'),
   onScanProgress: listen('scan'),
   onExecState: listen('exec'),

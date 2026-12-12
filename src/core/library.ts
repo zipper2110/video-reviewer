@@ -608,6 +608,30 @@ export class Library extends EventEmitter<LibraryEvents> {
     return this.trashInfo()
   }
 
+  // ---------- finishing ----------
+
+  async workspaceInfo(): Promise<{ files: number; bytes: number; pendingResults: number; trash: TrashInfo }> {
+    const all = await dirStats(appDir(this.root))
+    const pendingResults = Object.values(this.project.entries).filter((e) => e.job?.status === 'ready').length
+    return { ...all, pendingResults, trash: await this.trashInfo() }
+  }
+
+  /**
+   * Removes everything the app ever wrote into the library: notes, waiting results,
+   * previews, thumbnails and the trash. The videos themselves are not touched. The library
+   * can't be used afterwards; open the folder again to start fresh.
+   */
+  async finishAndCleanUp(): Promise<void> {
+    if (this.exec.running) throw new Error('Stop the running execution first')
+    if (Object.values(this.project.entries).some((e) => e.job?.accepting)) {
+      throw new Error('A file swap is unfinished. Reopen the folder so it can be repaired first.')
+    }
+    this.dispose()
+    await this.saveChain
+    await Promise.allSettled([...this.previewJobs.values(), this.thumbQueue])
+    await fs.rm(appDir(this.root), { recursive: true, force: true, maxRetries: 5, retryDelay: 300 })
+  }
+
   // ---------- media helpers ----------
 
   private cacheName(relPath: string, suffix: string): string {

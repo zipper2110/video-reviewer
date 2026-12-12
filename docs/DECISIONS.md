@@ -16,6 +16,7 @@ These choices were made while building the MVP without asking. Each one says wha
 ## Deleting and replacing
 
 6. **⚑ Nothing is ever deleted directly.** "Delete" and "replace original" both move the file into `.video-reviewer/trash/`, keeping its folder structure. You free the space explicitly with **Empty trash** on the Run tab. I chose this over the Windows Recycle Bin because the Recycle Bin silently deletes files permanently when they're larger than its size limit, which is common with 4K video. *Trade-off:* until you empty the trash, you save no space.
+6b. **⚑ Nothing stays behind when you're done.** "Finish and clean up" on the Run tab permanently deletes the whole `.video-reviewer` folder after a confirmation that lists what goes: the trash, any results still waiting in Compare, previews, thumbnails and your notes. Your videos are not touched. Opening the folder again starts from scratch. (Your request.)
 7. **Deletions happen during Run, not when you press Delete.** This follows your flow: decide first, execute later. Deletions run first in the queue, since they're instant and free space for the encodes.
 8. **Accept is crash-safe.** Before moving anything, the app writes down what it's about to do. If the app or the PC dies halfway through, the next time you open the folder it either finishes the swap or rolls it back. If it can't do either, it marks the video failed with a message saying where the original is.
 

@@ -28,6 +28,7 @@ export function Run(props: {
   tools: ToolsInfo | null
   onError: (m: string) => void
   onGoCompare: () => void
+  onClosed: () => void
 }) {
   const { project } = props
   const [exec, setExec] = useState<ExecState | null>(props.exec)
@@ -77,6 +78,28 @@ export function Run(props: {
       `Permanently delete ${trash.files} file(s), ${fmtBytes(trash.bytes)}?\n\nThese are the videos you deleted and the originals replaced by optimized versions. This can't be undone.`
     )
     if (ok) setTrash(await api().emptyTrash())
+  }
+
+  const finish = async () => {
+    try {
+      const w = await api().getWorkspaceInfo()
+      const lines = [
+        `This permanently deletes the app's working folder:\n${project.root}\\.video-reviewer`,
+        '',
+        `• ${fmtBytes(w.bytes)} in ${w.files} file(s), including the trash (${w.trash.files} video(s), ${fmtBytes(w.trash.bytes)}): deleted videos and replaced originals will be gone for good.`,
+        w.pendingResults > 0
+          ? `• ${w.pendingResults} new version(s) still waiting on the Compare tab will be thrown away (their originals stay as they are).`
+          : null,
+        '• All your decisions for videos you haven\'t run yet are forgotten.',
+        '',
+        'Your videos in the library are not touched. Continue?'
+      ].filter((l) => l !== null)
+      if (!window.confirm(lines.join('\n'))) return
+      await api().finishAndCleanUp()
+      props.onClosed()
+    } catch (e) {
+      props.onError((e as Error).message)
+    }
   }
 
   return (
@@ -188,6 +211,17 @@ export function Run(props: {
         </p>
         <button className="danger" onClick={emptyTrash} disabled={!trash || trash.files === 0 || running}>
           Empty trash…
+        </button>
+      </section>
+
+      <section className="card">
+        <h3>Finished with this folder?</h3>
+        <p className="muted small">
+          Removes everything the app keeps in <code>.video-reviewer</code>: the trash, results waiting for comparison, previews, thumbnails and your
+          notes. Nothing is left behind in your library. Your videos stay as they are.
+        </p>
+        <button className="danger" onClick={finish} disabled={running}>
+          Finish and clean up…
         </button>
       </section>
     </div>
